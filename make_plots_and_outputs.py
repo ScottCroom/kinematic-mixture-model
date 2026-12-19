@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
-import pandas_tools as P
+#import pandas_tools as P
+from astropy.table import Table
 import seaborn as sns
 import scipy.stats as stats
 import corner
@@ -30,7 +31,10 @@ mass_column_name = config['mass_column_name']
 if config['subsample']:
     data_df = pd.read_csv(f"{config['results_folder']}/Outputs/subsample.csv")
 else:
-    data_df = P.load_FITS_table_in_pandas(data_filename)
+    # no longer use pandas_tools
+    table_data = Table.read(data_filename, format='fits')
+    data_df = table_data.to_pandas()
+    #data_df = P.load_FITS_table_in_pandas(data_filename)
     data_df = data_df[eval(config['mask'])]
 N_rows = len(data_df)
 N_samples = 2000
@@ -119,8 +123,8 @@ all_ys_FRs = np.array(all_ys_FRs)[random_samples]
 
 
 # And now plot them on the lambda-epsilon plot
-axs[0] = sns.kdeplot(all_xs_FRs, all_ys_FRs, cmap='Blues', shade=True, shade_lowest=False, label='FRs/ORs', ax=axs[0])
-axs[0] = sns.kdeplot(all_xs_SRs, all_ys_SRs, cmap='Reds', shade=True, shade_lowest=False, label='SRs/NORs', ax=axs[0])
+axs[0] = sns.kdeplot(x=all_xs_FRs, y=all_ys_FRs, cmap='Blues', shade=True, shade_lowest=False, label='FRs/ORs', ax=axs[0])
+axs[0] = sns.kdeplot(x=all_xs_SRs, y=all_ys_SRs, cmap='Reds', shade=True, shade_lowest=False, label='SRs/NORs', ax=axs[0])
 axs[0].scatter(log_m, lambda_r, c='k', alpha=0.1, s=10, linewidths=0)
 axs[0].set_xlim(9.5, 11.8)
 axs[0].set_ylim(0.0, 1.0)

@@ -1,0 +1,66 @@
+# as SAMI_lambda_mass_age_2.yaml, with a floor f0 on the SR fraction (lambda_mass_age_floor.stan)
+# new version by SMC that includes age in the model
+
+#data_filename : 'Data/jvds_stelkin_cat_v012_mge_seecorr_kh20_v310820_private.fits'
+data_filename : 'Data/merged_jvds_newcat_sedsfr_dr3sig5.fits'
+
+# Column Names
+lambda_r_column_name : LAMBDAR_RE
+mass_column_name : LMSTAR
+age_column_name : logage_LW_1Re
+
+# Make a mask which we'll apply to the data to get rid of some galaxies. It's pure python!
+# Use data_df to refer to the dataframe itself
+# Here we're getting rid of infiniet values of mass and lamda_r, selecting galaxies with mass > 9.5 and keeping things with a flag value of 0 or 4
+mask : (np.isfinite(data_df.LAMBDAR_RE)) & (np.isfinite(data_df.LMSTAR)) & (np.isfinite(data_df.logage_LW_1Re)) & (data_df.LMSTAR > 9.5) & ((data_df.GAL_FLAG == 0) | (data_df.GAL_FLAG == 4))
+
+
+subsample : False
+
+## Output files
+# In here will be folders called "Outputs" (for tables), "Plots" and "Chains"
+results_folder : Results/SAMI_lambda_mass_age_floor
+outfile_stem : SAMI_lambda_mass_age_floor
+
+## Initial values for PyStan
+# ToDo - add an easy way to randomise these
+
+init_values : 
+        a_a_SR : 1.9
+        a_b_SR : 6.9
+        a_a_FR : 1.5
+        a_b_FR : 1.5
+
+        b_a_FR : 0.0
+        c_a_FR : 0.0
+        d_a_FR : 0.0
+        e_a_FR : 0.0
+
+        a_b_FR : 0.0
+        b_b_FR : 0.0
+        c_b_FR : 0.0
+        d_b_FR : 0.0
+        e_b_FR : 0.0
+
+        mu : 0.0
+        f0 : 0.01
+        sigma : -1.2
+
+## Stan options
+
+stan_model_file : "StanModels/SAMI_data_MixtureModel_lambda_mass_age_floor.stan"
+
+iterations : 1000
+chains : 4
+stan_options : 
+  adapt_delta : 0.9
+
+
+## Plotting options:
+publication_style : False
+
+
+## Options for saving fits file outputs
+make_lookup_table : False
+N_masses : 100
+N_lambdas : 100

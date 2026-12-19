@@ -1,5 +1,6 @@
 
-data_filename : 'Data/jvds_stelkin_cat_v012_mge_seecorr_kh20_v310820_private.fits'
+#data_filename : 'Data/jvds_stelkin_cat_v012_mge_seecorr_kh20_v310820_private.fits'
+data_filename : 'Data/jvds_stelkin_cat_v012_mge_seecorr_kh20_v190620_private.fits'
 
 # Column Names
 lambda_r_column_name : LAMBDAR_RE
@@ -15,8 +16,8 @@ subsample : False
 
 ## Output files
 # In here will be folders called "Outputs" (for tables), "Plots" and "Chains"
-results_folder : Results/SAMI_lambda_R_a_b
-outfile_stem : SAMI_lambda_R_a_b
+results_folder : Results/SAMI_lambda_R_a_b_test
+outfile_stem : SAMI_lambda_R_a_b_test
 
 ## Initial values for PyStan
 # ToDo - add an easy way to randomise these
