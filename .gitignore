@@ -3,3 +3,11 @@ OLD/*
 *.DS_Store
 *.col
 *.desc
+# CmdStan compiled executables and build products (keep only the .stan sources)
+StanModels/*
+!StanModels/*.stan
+# CmdStan chain output written to the working directory (<model>-<timestamp>_<chain>.csv)
+/*-[0-9]*_[0-9].csv
+# local test results
+Results/SAMI_lambda_mass_age/
+Results/SAMI_lambda_R_a_b_test/
