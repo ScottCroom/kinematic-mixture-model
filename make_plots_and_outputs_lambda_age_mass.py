@@ -351,6 +351,20 @@ fig.savefig(f"{config['results_folder']}/Plots/{config['outfile_stem']}_three_pa
 # populations in age bins.  Can use the samples in the kde plot above, but bin
 n_age_bin = 7
 agebinsize = 2 #Gyr
+
+# KS test per bin: one-sample KS of the observed lambda_R in the bin against the bin's posterior predictive
+# distribution, i.e. the pooled x_tilde draws of the same galaxies (the black curve in each panel).
+ppc_arr = posterior_predctive_checks.values
+def ks_bin(sel):
+    sel = np.asarray(sel)
+    obs = np.asarray(lambda_r, float)[sel]
+    pooled = np.sort(ppc_arr[:, sel].ravel())
+    res = stats.kstest(obs, lambda v: np.searchsorted(pooled, v, side='right') / len(pooled))
+    return res.statistic, res.pvalue
+def ks_label(sel):
+    D, pv = ks_bin(sel)
+    ptxt = f'{pv:.2f}' if pv >= 0.01 else f'{pv:.1e}'
+    return f'KS D={D:.3f}, p={ptxt}', ('firebrick' if pv < 0.01 else 'k')
 fig2, axs2 = plt.subplots(ncols=3, nrows=3)
 for i in range(n_age_bin):
     amin = i*agebinsize
@@ -371,6 +385,8 @@ for i in range(n_age_bin):
     # add labels:
     label = f"{amin:2.0f}$<$age$<${amax:2.0f}Gyr"
     axs2[irow,icol].text(0.05,0.85,label,transform=axs2[irow,icol].transAxes)
+    kst, kcol = ks_label((age > amin) & (age < amax))
+    axs2[irow,icol].text(0.05, 0.72, kst, transform=axs2[irow,icol].transAxes, fontsize=6, color=kcol)
 
     # now plot the KDEs of the model.
     idxFR = np.where((all_xs_FRs > amin) & (all_xs_FRs < amax))
@@ -394,7 +410,7 @@ for i in range(n_age_bin):
     # make room for labels in the plotting:
     ymin, ymax = axs2[irow,icol].get_ylim()
     yrange=ymax-ymin
-    axs2[irow,icol].set(xlim=[0,1],ylim=[0,ymax*1.2],xlabel=r'$\lambda_R$')
+    axs2[irow,icol].set(xlim=[0,1],ylim=[0,ymax*1.4],xlabel=r'$\lambda_R$')
     
 
 fig2.tight_layout()
@@ -532,6 +548,8 @@ for i, (mmin, mmax) in enumerate(zip(massbins[:-1], massbins[1:])):
     weights = np.ones_like(lambda_r_subset)/(len(lambda_r))
     ax.hist(lambda_r_subset, bins=nbins, range=[0,1], facecolor='lightgrey', linewidth=0.0, density=False, weights=weights)
     ax.text(0.05, 0.85, f"{mmin:.2f}$<$log M$_*<${mmax:.2f}  (N={len(lambda_r_subset)})", transform=ax.transAxes, fontsize=6)
+    kst, kcol = ks_label((log_m > mmin) & (log_m < mmax))
+    ax.text(0.05, 0.75, kst, transform=ax.transAxes, fontsize=6, color=kcol)
     # model KDEs; a component with (almost) no predictive draws in this bin contributes zero:
     ytot = np.zeros_like(x)
     for xs_, ys_, col in ((xs_FR, ys_FR, 'blue'), (xs_SR, ys_SR, 'red')):
@@ -544,7 +562,7 @@ for i, (mmin, mmax) in enumerate(zip(massbins[:-1], massbins[1:])):
         ytot += y
     ax.plot(x, ytot, color='black')
     ymin, ymax = ax.get_ylim()
-    ax.set(xlim=[0,1], ylim=[0,ymax*1.2], xlabel=r'$\lambda_R$')
+    ax.set(xlim=[0,1], ylim=[0,ymax*1.4], xlabel=r'$\lambda_R$')
     ax.tick_params(labelsize=6)
 fig4.tight_layout()
 fig4.savefig(f"{config['results_folder']}/Plots/{config['outfile_stem']}_mass_hist.pdf", bbox_inches='tight')
